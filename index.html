@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scripts de atendimento</title>
+<meta name="claude:search" content="Aplicativo para montar scripts de atendimento em forma de formulário: o técnico cria campos, escolhas e condições, preenche e recebe o texto final pronto para copiar ou mandar no WhatsApp. Vem com modelos de instalação de internet, troca de fibra, mudança de endereço e mudança de cômodo com testes de ping, tracert para 8.8.8.8, velocidade, sinal da ONU e porta da CTO. Parecido com um gerador de texto ou formulário de laudo técnico.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1f2023);--ink:light-dark(#111,#f1f1f2);--mute:light-dark(#5b5d63,#a3a5ab);--line:light-dark(#cfd1d5,#33353a);--acc:#ff4f00;--accInk:#fff;--soft:light-dark(#fff1ea,#3a1d10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip;padding-bottom:90px}
+header{background:#111;color:#f1f1f2;padding:14px max(16px,4vw);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;font-weight:700;flex:1;line-height:1.1}
+header h1 b{color:var(--acc)}
+#sync{font-size:13px;color:#a3a5ab}
+main{max-width:1240px;margin:0 auto;padding:20px max(16px,4vw)}
+h2{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 6px;font-weight:700}
+p.sub{color:var(--mute);margin:0 0 18px}
+button,.btn{font:inherit;font-size:16px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.pri,.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk);font-weight:500}
+button.dark{background:#111;color:#fff;border-color:#111}
+button.warn{color:#c22}
+button.sm{min-height:36px;padding:4px 10px;font-size:14px}
+button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+label.l{display:block;font-weight:500;margin-bottom:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.sc h3{margin:0;font-size:20px;line-height:1.2}
+.sc small{color:var(--mute)}
+.fill{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.fill{grid-template-columns:minmax(0,1fr)}}
+.form{display:flex;flex-direction:column;gap:16px}
+.fld{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.fld.cond{border-left:4px solid var(--acc)}
+.fld.info{background:transparent;border-style:dashed;color:var(--mute);font-size:15px;white-space:pre-wrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.chips label{min-height:44px;padding:9px 14px;border:1px solid var(--line);border-radius:999px;cursor:pointer;background:var(--bg)}
+.chips input:checked+label{background:var(--acc);border-color:var(--acc);color:#fff}
+.chips input:focus-visible+label{outline:3px solid var(--acc);outline-offset:2px}
+.out{position:sticky;top:12px;background:#111;color:#f1f1f2;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.out h3{margin:0;font-size:15px;font-weight:500;color:#a3a5ab}
+#res{white-space:pre-wrap;font:15px/1.55 "Geist Mono",ui-monospace,monospace;background:#000;border-radius:10px;padding:14px;min-height:180px;max-height:65vh;overflow:auto;overflow-wrap:anywhere}
+#res mark{background:var(--acc);color:#fff;border-radius:3px;padding:0 2px}
+.out .row button{flex:1}
+.out .btn{background:#25d366;border-color:#25d366;color:#062;flex:1;font-weight:500}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#111;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:none;gap:10px;z-index:5}
+.bar button{flex:1}
+@media(max-width:820px){.bar{display:flex}}
+.it{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
+.it .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
+@media(max-width:560px){.it .g{grid-template-columns:minmax(0,1fr)}}
+.it .n{font-size:13px;color:var(--mute)}
+.hint{font-size:13px;color:var(--mute)}
+.cnd{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;background:var(--soft);border-radius:10px;padding:8px}
+@media(max-width:560px){.cnd{grid-template-columns:minmax(0,1fr)}}
+.ed{display:flex;flex-direction:column;gap:14px;max-width:860px}
+.top{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:18px}
+.top>div{flex:1 1 260px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--acc);color:#fff;padding:10px 18px;border-radius:999px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.on{opacity:1}
+dialog{border:0;border-radius:16px;padding:20px;width:min(560px,92vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+.empty{padding:30px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header><h1>Scripts de <b>atendimento</b></h1><span id="sync">Salvo neste aparelho</span></header>
+<main id="app"><p>Carregando…</p></main>
+<div class="bar" id="bar"></div>
+<div id="toast" role="status"></div>
+<dialog id="dlg"><h3 style="margin-top:0">Exportar / importar scripts</h3>
+<p class="hint">Copie o texto abaixo para guardar um backup ou passar seus scripts para outro aparelho. Para importar, cole aqui e toque em Importar.</p>
+<textarea id="io" rows="8"></textarea>
+<div class="row" style="margin-top:12px"><button id="ioCopy">Copiar</button><button id="ioImp" class="pri">Importar</button><button id="ioClose">Fechar</button></div></dialog>
+<script>
+{
+const TYPES={fixo:'Texto fixo',texto:'Texto curto',longo:'Texto longo',numero:'Número',telefone:'Telefone',escolha:'Escolha'};
+const OPS={eq:'for igual a',ne:'for diferente de',filled:'estiver preenchido',empty:'estiver vazio'};
+const C=(k,op,v)=>({k,op,v:v||''});
+let n=0;const I=(t,label,key,out,c,opts,def)=>({id:'p'+(++n),t,label,key:key||'',out:out||'',c:c||null,opts:opts||[],def:def||''});
+const COMODOS=['Sala','Cozinha','Quarto do meio','Quarto do final','Área gourmet','Banheiro'];
+const PRESET={id:'ex-instalacao',name:'Instalação concluída',preset:true,items:[
+I('fixo','Abertura','', 'Instalação realizada com sucesso, cliente conectado e testes realizados.'),
+I('escolha','Quem acompanhou o serviço?','acomp','',null,['Titular','Outra pessoa']),
+I('fixo','Se foi o titular','', 'O titular acompanhou todo o serviço.',C('acomp','eq','Titular')),
+I('texto','Nome de quem acompanhou','nome','',C('acomp','eq','Outra pessoa')),
+I('escolha','Relação com o titular','relacao','',C('acomp','eq','Outra pessoa'),['Cônjuge','Filho(a)','Pai/Mãe','Irmão(ã)','Parente','Inquilino(a)','Funcionário(a)','Vizinho(a)']),
+I('fixo','Se foi outra pessoa','', 'O serviço foi acompanhado por {nome} ({relacao} do titular do cadastro).',C('acomp','eq','Outra pessoa')),
+I('telefone','Telefone de contato','tel','Telefone de contato: {valor}'),
+I('escolha','Como o aparelho ficou?','fixacao','',null,['Na parede com bucha','Na parede com prego','Fora da parede']),
+I('escolha','Cômodo','comodo','',C('fixacao','ne','Fora da parede'),COMODOS),
+I('fixo','Com bucha','', 'Aparelho fixado na parede com bucha, no cômodo: {comodo}.',C('fixacao','eq','Na parede com bucha')),
+I('fixo','Com prego','', 'Aparelho fixado na parede com prego, no cômodo: {comodo}.',C('fixacao','eq','Na parede com prego')),
+I('longo','Motivo de usar prego','motivo','Motivo da fixação com prego: {valor}',C('fixacao','eq','Na parede com prego')),
+I('fixo','Termo (prego)','', 'Termo de responsabilidade: o cliente está ciente de que a fixação com prego não segue o padrão da empresa (fixação com bucha) e assume a responsabilidade por eventuais quedas ou danos ao aparelho.',C('fixacao','eq','Na parede com prego')),
+I('texto','Onde o aparelho ficou','local','Aparelho posicionado fora da parede, em: {valor}.',C('fixacao','eq','Fora da parede')),
+I('fixo','Termo (fora da parede)','', 'Termo de responsabilidade: o cliente foi informado dos riscos de o aparelho não ficar fixado na parede (quedas, danos, superaquecimento e perda de sinal) e assume a responsabilidade por eles.',C('fixacao','eq','Fora da parede')),
+I('fixo','Termo (conector)','', 'Termo de responsabilidade: o cliente foi orientado de que o conector da fibra é frágil e está ciente de que a quebra ou dano do conector por manuseio, puxões ou mudança do aparelho de lugar é de sua responsabilidade.'),
+I('fixo','Título dos testes','', 'Testes'),
+I('numero','Ping no aparelho (ms)','ping','Ping no aparelho: {valor}ms'),
+I('longo','Tracert para 8.8.8.8','tracert','Tracert para o servidor 8.8.8.8:\n{valor}'),
+I('numero','Velocidade de download (Mbps)','down','Teste de velocidade: {valor} Mbps de download'),
+{...I('numero','Sinal da ONU (só o número, o menos entra sozinho)','onu','Sinal ONU: {valor}'),fmt:'onu'},
+I('texto','Porta na CTO','cto','Porta na CTO: {valor}')
+]};
+const ACOMP=()=>[
+I('escolha','Quem acompanhou o serviço?','acomp','',null,['Titular','Outra pessoa']),
+I('fixo','Se foi o titular','', 'O titular acompanhou todo o serviço.',C('acomp','eq','Titular')),
+I('texto','Nome de quem acompanhou','nome','',C('acomp','eq','Outra pessoa')),
+I('escolha','Relação com o titular','relacao','',C('acomp','eq','Outra pessoa'),['Cônjuge','Filho(a)','Pai/Mãe','Irmão(ã)','Parente','Inquilino(a)','Funcionário(a)','Vizinho(a)']),
+I('fixo','Se foi outra pessoa','', 'O serviço foi acompanhado por {nome} ({relacao} do titular do cadastro).',C('acomp','eq','Outra pessoa')),
+I('telefone','Telefone de contato','tel','Telefone de contato: {valor}')];
+const FIBRA={id:'ex-troca-fibra',name:'Troca de fibra',preset:true,items:[
+I('fixo','Abertura','', 'Troca de fibra realizada com sucesso, cliente conectado e testes realizados.'),
+...ACOMP(),
+I('escolha','Motivo da troca','motivo','Motivo da troca: {valor}.',null,['Fibra rompida','Sinal alto / fibra atenuada','Dano por terceiros (poda, veículo, obra)','Dano por animal','Conector danificado','Outro']),
+I('longo','Detalhes do motivo','detalhe','Detalhes: {valor}'),
+I('escolha','Trecho trocado','trecho','Trecho trocado: {valor}.',null,['Drop completo (da CTO até o cliente)','Somente trecho externo','Somente trecho interno']),
+I('numero','Metragem de fibra usada (m)','metros','Fibra utilizada: {valor} m.'),
+{...I('texto','Sinal da ONU antes da troca (padrão LOS; se tiver sinal, digite só o número)','onu_antes','Sinal ONU antes da troca: {valor}',null,null,'LOS'),fmt:'onu'},
+{...I('numero','Sinal da ONU depois da troca (só o número)','onu','Sinal ONU após a troca: {valor}'),fmt:'onu'},
+I('texto','Porta na CTO','cto','Porta na CTO: {valor}'),
+I('fixo','Termo (conector)','', 'Termo de responsabilidade: o cliente foi orientado de que o conector da fibra é frágil e está ciente de que a quebra ou dano do conector por manuseio, puxões ou mudança do aparelho de lugar é de sua responsabilidade.'),
+I('fixo','Título dos testes','', 'Testes'),
+I('numero','Ping no aparelho (ms)','ping','Ping no aparelho: {valor}ms'),
+I('longo','Tracert para 8.8.8.8','tracert','Tracert para o servidor 8.8.8.8:\n{valor}'),
+I('numero','Velocidade de download (Mbps)','down','Teste de velocidade: {valor} Mbps de download')
+]};
+const fromInst=(id,name,open,extra)=>({id,name,preset:true,items:[I('fixo','Abertura','',open),...(extra||[]),...PRESET.items.slice(1).map(it=>({...structuredClone(it),id:'p'+(++n)}))]});
+const ENDERECO=fromInst('ex-mudanca-endereco','Mudança de endereço','Mudança de endereço realizada com sucesso, cliente conectado no novo endereço e testes realizados.');
+const COMODO=fromInst('ex-mudanca-comodo','Mudança de cômodo','Mudança de cômodo realizada com sucesso, cliente conectado e testes realizados.',[
+I('escolha','Fibra usada na mudança','fibra','',null,['Mesma fibra','Fibra nova']),
+I('fixo','Se usou a mesma fibra','', 'Foi utilizada a mesma fibra.',C('fibra','eq','Mesma fibra')),
+I('fixo','Se passou fibra nova','', 'Foi passada uma fibra nova.',C('fibra','eq','Fibra nova'))]);
+const PRESETS=[PRESET,FIBRA,ENDERECO,COMODO];
+
+const LS='scriptsApp.v1';
+let S={scripts:{},drafts:{},view:'home',cur:null};
+let ed=null,db=null,col=null,dbReady=false,pending=new Set(JSON.parse(lsGet('pend')||'[]'));
+function lsGet(k){try{return localStorage.getItem(LS+'.'+k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(LS+'.'+k,v)}catch(e){}}
+function persist(){lsSet('scripts',JSON.stringify(S.scripts));lsSet('drafts',JSON.stringify(S.drafts));lsSet('pend',JSON.stringify([...pending]))}
+try{S.scripts=JSON.parse(lsGet('scripts')||'{}');S.drafts=JSON.parse(lsGet('drafts')||'{}')}catch(e){}
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const slug=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,24)||'campo';
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1800)}
+
+function all(){const out=[];const s=S.scripts;PRESETS.forEach(p=>{if(!s[p.id])out.push(p)});for(const k in s)if(!s[k].deleted)out.push(s[k]);return out.sort((a,b)=>(b.updated||0)-(a.updated||0))}
+function get(id){return S.scripts[id]||PRESETS.find(p=>p.id===id)}
+
+/* lógica */
+function vis(sc,it,vals,seen=0){if(!it.c||!it.c.k)return true;const ref=sc.items.find(x=>x.key===it.c.k);if(ref&&seen<20&&!vis(sc,ref,vals,seen+1))return false;const v=(vals[it.c.k]||'').trim();
+ switch(it.c.op){case'eq':return v===it.c.v;case'ne':return v!==''&&v!==it.c.v;case'filled':return v!=='';case'empty':return v==='';}return true}
+function fmtv(it,v){v=(v||'').trim();if(!it||it.fmt!=='onu'||!/^-*\s*\d/.test(v))return v;return '-'+v.replace(/^[-\s]+/,'').replace(/\s*dbm\s*$/i,'')+' dBm'}
+function build(sc,vals,mark){const shown={},byKey={};sc.items.forEach(it=>{if(it.key)byKey[it.key]=it});sc.items.forEach(it=>{if(it.key)shown[it.key]=vis(sc,it,vals)});const lines=[];
+ for(const it of sc.items){if(!vis(sc,it,vals)||!it.out)continue;const own=fmtv(it,vals[it.key]);if(it.t!=='fixo'&&!own)continue;
+  lines.push(it.out.replace(/\{([\w-]+)\}/g,(m,k)=>{const v=k==='valor'?own:(shown[k]!==false?fmtv(byKey[k],vals[k]):'');return v||(mark?'\u0000':'___')}))}
+ return lines.join('\n').replace(/\n\s*\n+/g,'\n').trim()}
+
+function copySync(txt){const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,txt.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();return ok}
+async function copyText(txt,el){if(!txt){toast('Nada para copiar ainda');return}let ok=copySync(txt);if(!ok){try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}}
+ if(ok)toast('Texto copiado');else if(el){const rg=document.createRange();rg.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(rg);toast('Texto selecionado: use Copiar do aparelho')}else toast('Não foi possível copiar')}
+function draftOf(sc){const v=S.drafts[sc.id]||(S.drafts[sc.id]={});sc.items.forEach(it=>{if(it.key&&it.def&&v[it.key]===undefined)v[it.key]=it.def});return v}
+/* telas */
+function go(view,cur){S.view=view;S.cur=cur||null;render();scrollTo(0,0)}
+function render(){const a=$('app');$('bar').innerHTML='';
+ if(S.view==='fill'&&get(S.cur))return fillView(a);
+ if(S.view==='edit'&&ed)return editView(a);
+ homeView(a)}
+
+function homeView(a){const l=all();
+ a.innerHTML=`<h2>Seus scripts</h2><p class="sub">Escolha um script, preencha os campos e copie o texto pronto.</p>
+ <div class="row" style="margin-bottom:18px"><button class="pri" id="new">+ Novo script</button><button id="exp">Exportar / importar</button></div>
+ <div class="list">${l.map(s=>`<div class="sc"><h3>${esc(s.name)}</h3><small>${s.items.filter(i=>i.t!=='fixo').length} campos${s.preset?' · modelo de exemplo':''}</small>
+ <div class="row"><button class="pri" data-use="${esc(s.id)}">Preencher</button><button data-copy="${esc(s.id)}">Copiar texto</button><button data-edit="${esc(s.id)}">Editar</button><button data-dup="${esc(s.id)}">Duplicar</button></div></div>`).join('')||'<div class="empty">Nenhum script ainda. Toque em “Novo script”.</div>'}</div>`;
+ $('new').onclick=()=>{ed={id:uid(),name:'Novo script',items:[I('texto','Nome do cliente','cliente','Cliente: {valor}')],isNew:true};go('edit')};
+ $('exp').onclick=()=>{$('io').value=JSON.stringify(all().map(clean),null,1);$('dlg').showModal()};
+ a.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>go('fill',b.dataset.use));
+ a.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{const sc=get(b.dataset.copy);copyText(build(sc,draftOf(sc)))});
+ a.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{ed=structuredClone(get(b.dataset.edit));go('edit')});
+ a.querySelectorAll('[data-dup]').forEach(b=>b.onclick=()=>{const c=structuredClone(get(b.dataset.dup));c.id=uid();c.name+=' (cópia)';delete c.preset;save(c);toast('Script duplicado');render()})}
+const clean=s=>({id:s.id,name:s.name,items:s.items,updated:s.updated||0});
+
+function field(sc,it,vals){const v=vals[it.key]||'',id='f-'+it.key,cls='fld'+(it.c&&it.c.k?' cond':'');
+ if(it.t==='fixo')return '';
+ let ctl;
+ if(it.t==='escolha'){ctl=it.opts.length<=10?`<div class="chips" role="radiogroup">${it.opts.map((o,i)=>`<input type="radio" name="${esc(it.key)}" id="${id}-${i}" value="${esc(o)}" ${o===v?'checked':''}><label for="${id}-${i}">${esc(o)}</label>`).join('')}</div>`
+  :`<select id="${id}" name="${esc(it.key)}"><option value="">Escolha…</option>${it.opts.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`}
+ else if(it.t==='longo')ctl=`<textarea id="${id}" name="${esc(it.key)}">${esc(v)}</textarea>`;
+ else{const ty=it.t==='telefone'?'type="tel" inputmode="tel" autocomplete="off"':it.t==='numero'?'type="text" inputmode="decimal"':'type="text"';ctl=`<input ${ty} id="${id}" name="${esc(it.key)}" value="${esc(v)}">`}
+ return `<div class="${cls}" data-k="${esc(it.key)}"><label class="l" ${it.t==='escolha'?'':`for="${id}"`}>${esc(it.label)}</label>${ctl}</div>`}
+
+function fillView(a){const sc=get(S.cur);const vals=S.drafts[sc.id]||(S.drafts[sc.id]={});sc.items.forEach(it=>{if(it.key&&it.def&&vals[it.key]===undefined)vals[it.key]=it.def});
+ a.innerHTML=`<div class="row" style="margin-bottom:12px"><button id="back">← Scripts</button><button id="toEd">Editar script</button></div>
+ <h2>${esc(sc.name)}</h2><p class="sub">Os campos com borda laranja aparecem conforme suas escolhas. Campos vazios ficam fora do texto.</p>
+ <div class="fill"><form class="form" id="frm">${sc.items.map(it=>field(sc,it,vals)).join('')}</form>
+ <aside class="out" id="outBox"><h3>Texto pronto</h3><div id="res"></div>
+ <div class="row"><button class="pri" id="cp">Copiar texto</button><a class="btn" id="wa" href="#" target="_blank" rel="noopener">WhatsApp</a></div>
+ <div class="row"><button id="clr" class="dark">Limpar campos</button></div></aside></div>`;
+ $('bar').innerHTML=`<button class="pri" id="cp2">Copiar texto</button><button class="dark" id="see">Ver texto</button>`;
+ $('back').onclick=()=>go('home');$('toEd').onclick=()=>{ed=structuredClone(sc);go('edit')};
+ const frm=$('frm');frm.onsubmit=e=>e.preventDefault();
+ frm.addEventListener('input',e=>{const t=e.target;if(!t.name)return;vals[t.name]=t.value;upd()});
+ frm.addEventListener('change',e=>{const t=e.target;if(!t.name)return;vals[t.name]=t.value;upd()});
+ const copy=()=>copyText(build(sc,vals),$('res'));
+ $('cp').onclick=copy;$('cp2').onclick=copy;$('see').onclick=()=>$('outBox').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+ $('clr').onclick=e=>{const b=e.currentTarget;if(b.dataset.ok){S.drafts[sc.id]={};persist();render();toast('Campos limpos')}else{b.dataset.ok=1;b.textContent='Toque de novo para limpar';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Limpar campos'}},3000)}};
+ function upd(){frm.querySelectorAll('.fld[data-k]').forEach(d=>{const it=sc.items.find(x=>x.key===d.dataset.k);d.hidden=!vis(sc,it,vals)});
+  const raw=build(sc,vals,true);$('res').innerHTML=raw?esc(raw).replace(/\u0000/g,'<mark>___</mark>'):'<span style="color:#888">Preencha os campos ao lado…</span>';
+  $('wa').href='https://wa.me/?text='+encodeURIComponent(build(sc,vals));clearTimeout(upd.t);upd.t=setTimeout(persist,400)}
+ upd()}
+
+function editView(a){const keys=it=>ed.items.slice(0,ed.items.indexOf(it)).filter(x=>x.t!=='fixo'&&x.key);
+ a.innerHTML=`<div class="row" style="margin-bottom:12px"><button id="back">← Cancelar</button></div>
+ <div class="ed"><div class="top"><div><label class="l" for="nm">Nome do script</label><input id="nm" value="${esc(ed.name)}"></div><button class="pri" id="sv">Salvar script</button></div>
+ <p class="hint" style="margin:0">Cada bloco vira um campo do formulário ou um trecho fixo do texto. No “Texto no resultado”, use <b>{valor}</b> para o que foi preenchido no próprio campo, ou <b>{chave}</b> de outro campo (por exemplo {nome}). Um campo vazio não entra no texto.</p>
+ ${ed.items.map((it,i)=>{const ks=keys(it),ref=it.c&&ed.items.find(x=>x.key===it.c.k);return `<div class="it" data-i="${i}">
+ <div class="row"><span class="n">Bloco ${i+1}</span><span style="flex:1"></span><button class="sm" data-a="up" ${i?'':'disabled'}>↑</button><button class="sm" data-a="dn" ${i<ed.items.length-1?'':'disabled'}>↓</button><button class="sm warn" data-a="del">Remover</button></div>
+ <div class="g"><div><label class="l" for="t${i}">Tipo</label><select id="t${i}" data-f="t">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${k===it.t?'selected':''}>${v}</option>`).join('')}</select></div>
+ <div><label class="l" for="lb${i}">${it.t==='fixo'?'Nome (só para você)':'Pergunta no formulário'}</label><input id="lb${i}" data-f="label" value="${esc(it.label)}"></div></div>
+ ${it.t!=='fixo'?`<div class="g"><div><label class="l" for="k${i}">Chave</label><input id="k${i}" data-f="key" value="${esc(it.key)}" autocapitalize="off"></div><div class="hint" style="align-self:end">Use {${esc(it.key||'chave')}} em outros textos para repetir esta resposta.</div></div>`:''}
+ ${it.t==='escolha'?`<div><label class="l" for="o${i}">Opções (uma por linha)</label><textarea id="o${i}" data-f="opts">${esc(it.opts.join('\n'))}</textarea></div>`:''}
+ ${it.t!=='fixo'?`<div><label class="l" for="fm${i}">Formato no texto</label><select id="fm${i}" data-f="fmt"><option value="">Como digitado</option><option value="onu" ${it.fmt==='onu'?'selected':''}>Sinal ONU (põe o menos e dBm)</option></select></div>`:''}
+ ${it.t!=='fixo'?`<div><label class="l" for="df${i}">Valor padrão (já vem preenchido)</label><input id="df${i}" data-f="def" value="${esc(it.def||'')}"></div>`:''}
+ <div><label class="l" for="out${i}">Texto no resultado ${it.t==='fixo'?'':'(deixe vazio se só serve para condição)'}</label><textarea id="out${i}" data-f="out">${esc(it.out)}</textarea></div>
+ <div class="cnd"><span>Mostrar só se</span><select id="ck${i}" data-f="ck"><option value="">sempre</option>${ks.map(x=>`<option value="${esc(x.key)}" ${it.c&&it.c.k===x.key?'selected':''}>${esc(x.label)}</option>`).join('')}</select>
+ ${it.c&&it.c.k?`<select id="co${i}" data-f="co">${Object.entries(OPS).map(([k,v])=>`<option value="${k}" ${k===it.c.op?'selected':''}>${v}</option>`).join('')}</select>
+ ${/eq|ne/.test(it.c.op)?(ref&&ref.t==='escolha'?`<select id="cv${i}" data-f="cv"><option value=""></option>${ref.opts.map(o=>`<option ${o===it.c.v?'selected':''}>${esc(o)}</option>`).join('')}</select>`:`<input id="cv${i}" data-f="cv" value="${esc(it.c.v)}">`):'<span></span>'}`:'<span></span><span></span>'}</div></div>`}).join('')}
+ <div class="row"><button id="add" class="pri">+ Adicionar bloco</button>${ed.isNew?'':`<span style="flex:1"></span><button id="rm" class="warn">Excluir script</button>`}</div></div>`;
+ $('back').onclick=()=>{ed=null;go('home')};
+ $('nm').oninput=e=>ed.name=e.target.value;
+ $('add').onclick=()=>{ed.items.push(I('texto','Novo campo','','{valor}'));render();const l=a.querySelectorAll('.it');l[l.length-1].querySelector('[data-f=label]').focus()};
+ a.querySelectorAll('.it').forEach(box=>{const it=ed.items[+box.dataset.i];
+  box.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const v=e.target.value;
+   if(f==='label'){const auto=!it.key||it.key===slug(it.label);it.label=v;if(auto&&it.t!=='fixo'){it.key=slug(v);const k=box.querySelector('[data-f=key]');if(k)k.value=it.key}}
+   else if(f==='key')it.key=slug(v);else if(f==='out')it.out=v;else if(f==='def')it.def=v;else if(f==='opts')it.opts=v.split('\n').map(s=>s.trim()).filter(Boolean);else if(f==='cv')it.c.v=v});
+  box.addEventListener('change',e=>{const f=e.target.dataset.f,v=e.target.value;if(f==='fmt')it.fmt=v;
+   if(f==='t'){it.t=v;if(v!=='fixo'&&!it.key)it.key=slug(it.label);render()}
+   else if(f==='ck'){it.c=v?{k:v,op:'eq',v:''}:null;render()}else if(f==='co'){it.c.op=v;render()}else if(f==='key'){e.target.value=it.key}});
+  box.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const i=+box.dataset.i,L=ed.items;
+   if(b.dataset.a==='up')[L[i-1],L[i]]=[L[i],L[i-1]];else if(b.dataset.a==='dn')[L[i+1],L[i]]=[L[i],L[i+1]];
+   else{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar';return}L.splice(i,1)}render()})});
+ $('sv').onclick=()=>{const seen=new Set;for(const it of ed.items){if(it.t==='fixo')continue;if(!it.key)return toast('Há um campo sem chave');if(seen.has(it.key))return toast('Chave repetida: '+it.key);seen.add(it.key)}
+  if(!ed.name.trim())return toast('Dê um nome ao script');const s=structuredClone(ed);delete s.isNew;delete s.preset;save(s);const id=s.id;ed=null;toast('Script salvo');go('fill',id)};
+ const rm=$('rm');if(rm)rm.onclick=()=>{if(!rm.dataset.ok){rm.dataset.ok=1;rm.textContent='Toque de novo para excluir';return}save({id:ed.id,deleted:true,items:[],name:''});delete S.drafts[ed.id];ed=null;toast('Script excluído');go('home')}}
+
+/* salvar */
+function save(s){s.updated=Date.now();S.scripts[s.id]=s;pending.add(s.id);persist();push(s.id)}
+async function push(id){if(!dbReady)return;try{await col.doc(id).set(S.scripts[id]);pending.delete(id);persist()}catch(e){$('sync').textContent='Salvo neste aparelho (falha ao sincronizar)'}}
+
+/* export/import */
+$('ioClose').onclick=()=>$('dlg').close();
+$('ioCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('io').value);toast('Copiado')}catch(e){$('io').select()}};
+$('ioImp').onclick=()=>{try{let d=JSON.parse($('io').value);if(!Array.isArray(d))d=[d];let c=0;for(const s of d){if(!s||!s.name||!Array.isArray(s.items))continue;save({id:String(s.id||uid()).replace(/[^\w.-]/g,'').slice(0,60)||uid(),name:String(s.name),items:s.items});c++}$('dlg').close();toast(c+' script(s) importado(s)');render()}catch(e){toast('Texto inválido')}};
+
+/* boot + nuvem */
+const hot=window.claude?.hot;
+function start(d){if(d&&d.S){S.drafts=d.S.drafts||S.drafts;S.view=d.S.view;S.cur=d.S.cur;ed=d.ed||null}render();hot?.snapshot(()=>({S:{drafts:S.drafts,view:S.view,cur:S.cur},ed}))}
+hot?.ready?hot.ready(start):start(hot?.data??{});
+
+(async()=>{try{const c=window.claude;if(!c?.use)return;db=await c.use('db');const u=await c.use('user');if(!db||!u)return;const me=await u.id();if(!me)return;
+ col=db.collection('data/users/'+me);$('sync').textContent='Sincronizando…';
+ const tm=setTimeout(()=>$('sync').textContent='Salvo neste aparelho (nuvem indisponível)',10000);
+ col.onSnapshot(snap=>{if(snap.metadata.fromCache)return;clearTimeout(tm);const remote={};snap.docs.forEach(d=>remote[d.id]=structuredClone(d.data()));
+  for(const id of pending)if(S.scripts[id]&&(!remote[id]||(remote[id].updated||0)<(S.scripts[id].updated||0)))remote[id]=S.scripts[id];
+  S.scripts=remote;const first=!dbReady;dbReady=true;persist();$('sync').textContent='Salvo na sua conta';
+  if(first)for(const id of [...pending])push(id);if(S.view==='home')render()},e=>{clearTimeout(tm);$('sync').textContent='Salvo neste aparelho'})}catch(e){}})();
+}
+</script>
+</body>
+</html>
