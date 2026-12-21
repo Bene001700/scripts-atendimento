@@ -87,14 +87,16 @@ const TYPES={fixo:'Texto fixo',texto:'Texto curto',longo:'Texto longo',numero:'N
 const OPS={eq:'for igual a',ne:'for diferente de',filled:'estiver preenchido',empty:'estiver vazio'};
 const C=(k,op,v)=>({k,op,v:v||''});
 let n=0;const I=(t,label,key,out,c,opts,def)=>({id:'p'+(++n),t,label,key:key||'',out:out||'',c:c||null,opts:opts||[],def:def||''});
-const COMODOS=['Sala','Cozinha','Quarto do meio','Quarto do final','Área gourmet','Banheiro'];
+const COMODOS=['Sala','Cozinha','Quarto do meio','Quarto do final','Área gourmet','Banheiro','Escritório'];
 const PRESET={id:'ex-instalacao',name:'Instalação concluída',preset:true,items:[
 I('fixo','Abertura','', 'Instalação realizada com sucesso, cliente conectado e testes realizados.'),
-I('escolha','Quem acompanhou o serviço?','acomp','',null,['Titular','Outra pessoa']),
+I('escolha','Quem acompanhou o serviço?','acomp','',null,['Titular','Proprietário','Sócio','Outra pessoa']),
 I('fixo','Se foi o titular','', 'O titular acompanhou todo o serviço.',C('acomp','eq','Titular')),
-I('texto','Nome de quem acompanhou','nome','',C('acomp','eq','Outra pessoa')),
+I('texto','Nome de quem acompanhou','nome','',C('acomp','ne','Titular')),
 I('escolha','Relação com o titular','relacao','',C('acomp','eq','Outra pessoa'),['Cônjuge','Filho(a)','Pai/Mãe','Irmão(ã)','Parente','Inquilino(a)','Funcionário(a)','Vizinho(a)']),
 I('fixo','Se foi outra pessoa','', 'O serviço foi acompanhado por {nome} ({relacao} do titular do cadastro).',C('acomp','eq','Outra pessoa')),
+I('fixo','Se foi o proprietário','', 'O serviço foi acompanhado por {nome}, proprietário da empresa.',C('acomp','eq','Proprietário')),
+I('fixo','Se foi o sócio','', 'O serviço foi acompanhado por {nome}, sócio da empresa.',C('acomp','eq','Sócio')),
 I('telefone','Telefone de contato','tel','Telefone de contato: {valor}'),
 I('escolha','Como o aparelho ficou?','fixacao','',null,['Na parede com bucha','Na parede com prego','Fora da parede']),
 I('escolha','Cômodo','comodo','',C('fixacao','ne','Fora da parede'),COMODOS),
@@ -117,11 +119,13 @@ I('numero','Velocidade de download (Mbps)','down','Teste de velocidade: {valor} 
 I('texto','Porta na CTO','cto','Porta na CTO: {valor}')
 ]};
 const ACOMP=()=>[
-I('escolha','Quem acompanhou o serviço?','acomp','',null,['Titular','Outra pessoa']),
+I('escolha','Quem acompanhou o serviço?','acomp','',null,['Titular','Proprietário','Sócio','Outra pessoa']),
 I('fixo','Se foi o titular','', 'O titular acompanhou todo o serviço.',C('acomp','eq','Titular')),
-I('texto','Nome de quem acompanhou','nome','',C('acomp','eq','Outra pessoa')),
+I('texto','Nome de quem acompanhou','nome','',C('acomp','ne','Titular')),
 I('escolha','Relação com o titular','relacao','',C('acomp','eq','Outra pessoa'),['Cônjuge','Filho(a)','Pai/Mãe','Irmão(ã)','Parente','Inquilino(a)','Funcionário(a)','Vizinho(a)']),
 I('fixo','Se foi outra pessoa','', 'O serviço foi acompanhado por {nome} ({relacao} do titular do cadastro).',C('acomp','eq','Outra pessoa')),
+I('fixo','Se foi o proprietário','', 'O serviço foi acompanhado por {nome}, proprietário da empresa.',C('acomp','eq','Proprietário')),
+I('fixo','Se foi o sócio','', 'O serviço foi acompanhado por {nome}, sócio da empresa.',C('acomp','eq','Sócio')),
 I('telefone','Telefone de contato','tel','Telefone de contato: {valor}')];
 const FIBRA={id:'ex-troca-fibra',name:'Troca de fibra',preset:true,items:[
 I('fixo','Abertura','', 'Troca de fibra realizada com sucesso, cliente conectado e testes realizados.'),
@@ -153,6 +157,11 @@ SUPORTE.items.splice(1,0,
 I('longo','Relato do cliente (o que o cliente informou)','relato','Relato do cliente: {valor}',null,null,'Sem conexão'),
 I('longo','Qual era o problema','problema','Problema identificado: {valor}'),
 I('longo','Como foi solucionado','solucao','Solução: {valor}'));
+const fibraLocal=()=>[
+I('escolha','Já tinha fibra no local?','tinha_fibra','',null,['Sim','Não']),
+I('fixo','Se já tinha fibra','', 'Foi utilizada a fibra que já estava no local.',C('tinha_fibra','eq','Sim')),
+I('numero','Quantidade de fibra gasta (m)','fibra_gasta','Fibra utilizada: {valor} m.',C('tinha_fibra','eq','Não'))];
+[PRESET,ENDERECO].forEach(s=>{const i=s.items.findIndex(it=>it.key==='fixacao');s.items.splice(i,0,...fibraLocal())});
 const PRESETS=[PRESET,FIBRA,ENDERECO,COMODO,SUPORTE];
 
 const LS='scriptsApp.v1';
