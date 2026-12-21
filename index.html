@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Scripts de atendimento</title>
-<meta name="claude:search" content="Aplicativo para montar scripts de atendimento em forma de formulário: o técnico cria campos, escolhas e condições, preenche e recebe o texto final pronto para copiar ou mandar no WhatsApp. Vem com modelos de instalação de internet, troca de fibra, mudança de endereço e mudança de cômodo com testes de ping, tracert para 8.8.8.8, velocidade, sinal da ONU e porta da CTO. Parecido com um gerador de texto ou formulário de laudo técnico.">
+<meta name="claude:search" content="Aplicativo para montar scripts de atendimento em forma de formulário: o técnico cria campos, escolhas e condições, preenche e recebe o texto final pronto para copiar ou mandar no WhatsApp. Vem com modelos de instalação de internet, troca de fibra, mudança de endereço, mudança de cômodo e suporte realizado com testes de ping, tracert para 8.8.8.8, velocidade, sinal da ONU e porta da CTO. Parecido com um gerador de texto ou formulário de laudo técnico.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
@@ -102,11 +102,15 @@ I('fixo','Com bucha','', 'Aparelho fixado na parede com bucha, no cômodo: {como
 I('fixo','Com prego','', 'Aparelho fixado na parede com prego, no cômodo: {comodo}.',C('fixacao','eq','Na parede com prego')),
 I('longo','Motivo de usar prego','motivo','Motivo da fixação com prego: {valor}',C('fixacao','eq','Na parede com prego')),
 I('fixo','Termo (prego)','', 'Termo de responsabilidade: o cliente está ciente de que a fixação com prego não segue o padrão da empresa (fixação com bucha) e assume a responsabilidade por eventuais quedas ou danos ao aparelho.',C('fixacao','eq','Na parede com prego')),
+I('escolha','O aparelho ficou atrás de algum objeto (ex.: móvel)?','atras','',C('fixacao','ne','Fora da parede'),['Não','Sim'],'Não'),
+I('texto','Atrás de qual objeto?','objeto','Aparelho na parede, porém atrás de: {valor}.',C('atras','eq','Sim')),
+I('fixo','Termo (atrás de objeto)','', 'Termo de responsabilidade: o cliente está ciente de que, com o aparelho atrás de um objeto ({objeto}), o sinal fica prejudicado e pode ocasionar danos ao aparelho.',C('atras','eq','Sim')),
 I('texto','Onde o aparelho ficou','local','Aparelho posicionado fora da parede, em: {valor}.',C('fixacao','eq','Fora da parede')),
 I('fixo','Termo (fora da parede)','', 'Termo de responsabilidade: o cliente foi informado dos riscos de o aparelho não ficar fixado na parede (quedas, danos, superaquecimento e perda de sinal) e assume a responsabilidade por eles.',C('fixacao','eq','Fora da parede')),
-I('fixo','Termo (conector)','', 'Termo de responsabilidade: o cliente foi orientado de que o conector da fibra é frágil e está ciente de que a quebra ou dano do conector por manuseio, puxões ou mudança do aparelho de lugar é de sua responsabilidade.'),
+I('escolha','Equipamento no padrão da empresa (bucha e parafuso)?','padrao','',null,['Sim','Não'],'Sim'),
+I('fixo','Termo (conector)','', 'Termo de responsabilidade: o cliente foi orientado de que o conector da fibra é frágil e está ciente de que a quebra ou dano do conector por manuseio, puxões ou mudança do aparelho de lugar é de sua responsabilidade.',C('padrao','eq','Não')),
 I('fixo','Título dos testes','', 'Testes'),
-I('numero','Ping no aparelho (ms)','ping','Ping no aparelho: {valor}ms'),
+{...I('texto','Ping no aparelho (número em ms ou texto)','ping','Ping no aparelho: {valor}'),fmt:'ms'},
 I('longo','Tracert para 8.8.8.8','tracert','Tracert para o servidor 8.8.8.8:\n{valor}'),
 I('numero','Velocidade de download (Mbps)','down','Teste de velocidade: {valor} Mbps de download'),
 {...I('numero','Sinal da ONU (só o número, o menos entra sozinho)','onu','Sinal ONU: {valor}'),fmt:'onu'},
@@ -129,9 +133,10 @@ I('numero','Metragem de fibra usada (m)','metros','Fibra utilizada: {valor} m.')
 {...I('texto','Sinal da ONU antes da troca (padrão LOS; se tiver sinal, digite só o número)','onu_antes','Sinal ONU antes da troca: {valor}',null,null,'LOS'),fmt:'onu'},
 {...I('numero','Sinal da ONU depois da troca (só o número)','onu','Sinal ONU após a troca: {valor}'),fmt:'onu'},
 I('texto','Porta na CTO','cto','Porta na CTO: {valor}'),
-I('fixo','Termo (conector)','', 'Termo de responsabilidade: o cliente foi orientado de que o conector da fibra é frágil e está ciente de que a quebra ou dano do conector por manuseio, puxões ou mudança do aparelho de lugar é de sua responsabilidade.'),
+I('escolha','Equipamento no padrão da empresa (bucha e parafuso)?','padrao','',null,['Sim','Não'],'Sim'),
+I('fixo','Termo (conector)','', 'Termo de responsabilidade: o cliente foi orientado de que o conector da fibra é frágil e está ciente de que a quebra ou dano do conector por manuseio, puxões ou mudança do aparelho de lugar é de sua responsabilidade.',C('padrao','eq','Não')),
 I('fixo','Título dos testes','', 'Testes'),
-I('numero','Ping no aparelho (ms)','ping','Ping no aparelho: {valor}ms'),
+{...I('texto','Ping no aparelho (número em ms ou texto)','ping','Ping no aparelho: {valor}'),fmt:'ms'},
 I('longo','Tracert para 8.8.8.8','tracert','Tracert para o servidor 8.8.8.8:\n{valor}'),
 I('numero','Velocidade de download (Mbps)','down','Teste de velocidade: {valor} Mbps de download')
 ]};
@@ -141,7 +146,14 @@ const COMODO=fromInst('ex-mudanca-comodo','Mudança de cômodo','Mudança de cô
 I('escolha','Fibra usada na mudança','fibra','',null,['Mesma fibra','Fibra nova']),
 I('fixo','Se usou a mesma fibra','', 'Foi utilizada a mesma fibra.',C('fibra','eq','Mesma fibra')),
 I('fixo','Se passou fibra nova','', 'Foi passada uma fibra nova.',C('fibra','eq','Fibra nova'))]);
-const PRESETS=[PRESET,FIBRA,ENDERECO,COMODO];
+const SUP_TXT={'Aparelho fixado na parede com bucha, no cômodo: {comodo}.':'Equipamentos permanecem como foram encontrados: fixados na parede com bucha, no cômodo: {comodo}.','Aparelho fixado na parede com prego, no cômodo: {comodo}.':'Equipamentos permanecem como foram encontrados: fixados na parede com prego, no cômodo: {comodo}.','Aparelho posicionado fora da parede, em: {valor}.':'Equipamentos permanecem como foram encontrados: fora da parede, em: {valor}.'};
+const SUPORTE=fromInst('ex-suporte','Suporte realizado','Suporte realizado com sucesso, cliente conectado e testes realizados.');
+SUPORTE.items.forEach(it=>{if(SUP_TXT[it.out])it.out=SUP_TXT[it.out];if(it.key==='fixacao')it.label='Como os equipamentos estão?';if(it.key==='local')it.label='Onde os equipamentos estão'});
+SUPORTE.items.splice(1,0,
+I('longo','Relato do cliente (o que o cliente informou)','relato','Relato do cliente: {valor}',null,null,'Sem conexão'),
+I('longo','Qual era o problema','problema','Problema identificado: {valor}'),
+I('longo','Como foi solucionado','solucao','Solução: {valor}'));
+const PRESETS=[PRESET,FIBRA,ENDERECO,COMODO,SUPORTE];
 
 const LS='scriptsApp.v1';
 let S={scripts:{},drafts:{},view:'home',cur:null};
@@ -163,7 +175,7 @@ function get(id){return S.scripts[id]||PRESETS.find(p=>p.id===id)}
 /* lógica */
 function vis(sc,it,vals,seen=0){if(!it.c||!it.c.k)return true;const ref=sc.items.find(x=>x.key===it.c.k);if(ref&&seen<20&&!vis(sc,ref,vals,seen+1))return false;const v=(vals[it.c.k]||'').trim();
  switch(it.c.op){case'eq':return v===it.c.v;case'ne':return v!==''&&v!==it.c.v;case'filled':return v!=='';case'empty':return v==='';}return true}
-function fmtv(it,v){v=(v||'').trim();if(!it||it.fmt!=='onu'||!/^-*\s*\d/.test(v))return v;return '-'+v.replace(/^[-\s]+/,'').replace(/\s*dbm\s*$/i,'')+' dBm'}
+function fmtv(it,v){v=(v||'').trim();if(it&&it.fmt==='ms'&&/^\d+([.,]\d+)?$/.test(v))return v+'ms';if(!it||it.fmt!=='onu'||!/^-*\s*\d/.test(v))return v;return '-'+v.replace(/^[-\s]+/,'').replace(/\s*dbm\s*$/i,'')+' dBm'}
 function build(sc,vals,mark){const shown={},byKey={};sc.items.forEach(it=>{if(it.key)byKey[it.key]=it});sc.items.forEach(it=>{if(it.key)shown[it.key]=vis(sc,it,vals)});const lines=[];
  for(const it of sc.items){if(!vis(sc,it,vals)||!it.out)continue;const own=fmtv(it,vals[it.key]);if(it.t!=='fixo'&&!own)continue;
   lines.push(it.out.replace(/\{([\w-]+)\}/g,(m,k)=>{const v=k==='valor'?own:(shown[k]!==false?fmtv(byKey[k],vals[k]):'');return v||(mark?'\u0000':'___')}))}
@@ -232,7 +244,7 @@ function editView(a){const keys=it=>ed.items.slice(0,ed.items.indexOf(it)).filte
  <div><label class="l" for="lb${i}">${it.t==='fixo'?'Nome (só para você)':'Pergunta no formulário'}</label><input id="lb${i}" data-f="label" value="${esc(it.label)}"></div></div>
  ${it.t!=='fixo'?`<div class="g"><div><label class="l" for="k${i}">Chave</label><input id="k${i}" data-f="key" value="${esc(it.key)}" autocapitalize="off"></div><div class="hint" style="align-self:end">Use {${esc(it.key||'chave')}} em outros textos para repetir esta resposta.</div></div>`:''}
  ${it.t==='escolha'?`<div><label class="l" for="o${i}">Opções (uma por linha)</label><textarea id="o${i}" data-f="opts">${esc(it.opts.join('\n'))}</textarea></div>`:''}
- ${it.t!=='fixo'?`<div><label class="l" for="fm${i}">Formato no texto</label><select id="fm${i}" data-f="fmt"><option value="">Como digitado</option><option value="onu" ${it.fmt==='onu'?'selected':''}>Sinal ONU (põe o menos e dBm)</option></select></div>`:''}
+ ${it.t!=='fixo'?`<div><label class="l" for="fm${i}">Formato no texto</label><select id="fm${i}" data-f="fmt"><option value="">Como digitado</option><option value="onu" ${it.fmt==='onu'?'selected':''}>Sinal ONU (põe o menos e dBm)</option><option value="ms" ${it.fmt==='ms'?'selected':''}>Tempo (põe ms se for número)</option></select></div>`:''}
  ${it.t!=='fixo'?`<div><label class="l" for="df${i}">Valor padrão (já vem preenchido)</label><input id="df${i}" data-f="def" value="${esc(it.def||'')}"></div>`:''}
  <div><label class="l" for="out${i}">Texto no resultado ${it.t==='fixo'?'':'(deixe vazio se só serve para condição)'}</label><textarea id="out${i}" data-f="out">${esc(it.out)}</textarea></div>
  <div class="cnd"><span>Mostrar só se</span><select id="ck${i}" data-f="ck"><option value="">sempre</option>${ks.map(x=>`<option value="${esc(x.key)}" ${it.c&&it.c.k===x.key?'selected':''}>${esc(x.label)}</option>`).join('')}</select>
