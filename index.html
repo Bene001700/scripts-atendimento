@@ -93,7 +93,7 @@ I('fixo','Abertura','', 'Instalação realizada com sucesso, cliente conectado e
 I('escolha','Quem acompanhou o serviço?','acomp','',null,['Titular','Proprietário','Sócio','Outra pessoa']),
 I('fixo','Se foi o titular','', 'O titular acompanhou todo o serviço.',C('acomp','eq','Titular')),
 I('texto','Nome de quem acompanhou','nome','',C('acomp','ne','Titular')),
-I('escolha','Relação com o titular','relacao','',C('acomp','eq','Outra pessoa'),['Cônjuge','Filho(a)','Pai/Mãe','Irmão(ã)','Parente','Inquilino(a)','Funcionário(a)','Vizinho(a)']),
+I('escolha','Relação com o titular','relacao','',C('acomp','eq','Outra pessoa'),['Cônjuge','Filho(a)','Pai/Mãe','Irmão(ã)','Parente','Inquilino(a)','Primo','Prima','Cunhado','Cunhada','Funcionário(a)','Vizinho(a)']),
 I('fixo','Se foi outra pessoa','', 'O serviço foi acompanhado por {nome} ({relacao} do titular do cadastro).',C('acomp','eq','Outra pessoa')),
 I('fixo','Se foi o proprietário','', 'O serviço foi acompanhado por {nome}, proprietário da empresa.',C('acomp','eq','Proprietário')),
 I('fixo','Se foi o sócio','', 'O serviço foi acompanhado por {nome}, sócio da empresa.',C('acomp','eq','Sócio')),
@@ -122,7 +122,7 @@ const ACOMP=()=>[
 I('escolha','Quem acompanhou o serviço?','acomp','',null,['Titular','Proprietário','Sócio','Outra pessoa']),
 I('fixo','Se foi o titular','', 'O titular acompanhou todo o serviço.',C('acomp','eq','Titular')),
 I('texto','Nome de quem acompanhou','nome','',C('acomp','ne','Titular')),
-I('escolha','Relação com o titular','relacao','',C('acomp','eq','Outra pessoa'),['Cônjuge','Filho(a)','Pai/Mãe','Irmão(ã)','Parente','Inquilino(a)','Funcionário(a)','Vizinho(a)']),
+I('escolha','Relação com o titular','relacao','',C('acomp','eq','Outra pessoa'),['Cônjuge','Filho(a)','Pai/Mãe','Irmão(ã)','Parente','Inquilino(a)','Primo','Prima','Cunhado','Cunhada','Funcionário(a)','Vizinho(a)']),
 I('fixo','Se foi outra pessoa','', 'O serviço foi acompanhado por {nome} ({relacao} do titular do cadastro).',C('acomp','eq','Outra pessoa')),
 I('fixo','Se foi o proprietário','', 'O serviço foi acompanhado por {nome}, proprietário da empresa.',C('acomp','eq','Proprietário')),
 I('fixo','Se foi o sócio','', 'O serviço foi acompanhado por {nome}, sócio da empresa.',C('acomp','eq','Sócio')),
@@ -162,6 +162,9 @@ I('escolha','Já tinha fibra no local?','tinha_fibra','',null,['Sim','Não']),
 I('fixo','Se já tinha fibra','', 'Foi utilizada a fibra que já estava no local.',C('tinha_fibra','eq','Sim')),
 I('numero','Quantidade de fibra gasta (m)','fibra_gasta','Fibra utilizada: {valor} m.',C('tinha_fibra','eq','Não'))];
 [PRESET,ENDERECO].forEach(s=>{const i=s.items.findIndex(it=>it.key==='fixacao');s.items.splice(i,0,...fibraLocal())});
+FIBRA.items.splice(FIBRA.items.findIndex(it=>it.key==='cto')+1,0,
+I('escolha','Onde o equipamento ficou?','fix_eq','',null,['Na parede com bucha','Na parede com prego','Outro local']),
+I('texto','Onde o equipamento ficou instalado','local_eq','Local de instalação do equipamento: {valor}.',C('fix_eq','eq','Outro local')));
 const PRESETS=[PRESET,FIBRA,ENDERECO,COMODO,SUPORTE];
 
 const LS='scriptsApp.v1';
